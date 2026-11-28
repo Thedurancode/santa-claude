@@ -255,9 +255,15 @@
       $('b', label).textContent = p.name.replace(/\s+(hoodie|knit sweater|sweater)$/i, '');
       $('span', label).textContent = ({ sweater: 'Knit sweater', tee: 'Tee' }[p.type] || 'Hoodie') + ', ' + money(p.price);
     };
-    var stop = function () { clearInterval(timer); timer = 0; };
+    // the rack turns by itself; touching it pauses the turn, which picks up again after a short rest
+    var rest = 0;
+    var play = function () { clearInterval(timer); if (!still) timer = setInterval(function () { if (!document.hidden && !$('#home').hidden && !hover) show(at + 1, true); }, 3200); };
+    var stop = function () { clearInterval(timer); clearTimeout(rest); timer = 0; rest = setTimeout(play, 6000); };
     var go = function (d) { stop(); show(at + d, true); };
-    if (!still) timer = setInterval(function () { if (!document.hidden && !$('#home').hidden) show(at + 1, true); }, 4200);
+    var hover = false;
+    rack.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') hover = true; });
+    rack.addEventListener('pointerleave', function () { hover = false; });
+    play();
     els.forEach(function (el) { el.addEventListener('click', function (e) { var i = +el.dataset.i; if (i !== at) { e.preventDefault(); stop(); show(i, true); } }); });
     $$('.rack-arrow', box).forEach(function (b) { b.addEventListener('click', function () { go(+b.dataset.d); }); });
     rack.addEventListener('keydown', function (e) {
