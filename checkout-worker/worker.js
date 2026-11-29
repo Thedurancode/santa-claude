@@ -280,6 +280,86 @@ const CATALOG = {
         "18x24"
       ]
     },
+    "tabs-spaces-poster": {
+      "name": "Tabs vs Spaces poster",
+      "price": 30.0,
+      "photo": "assets/p/tabs-spaces-poster.png",
+      "sizes": [
+        "18x24"
+      ]
+    },
+    "found-bug-poster": {
+      "name": "Found The Bug poster",
+      "price": 30.0,
+      "photo": "assets/p/found-bug-poster.png",
+      "sizes": [
+        "18x24"
+      ]
+    },
+    "moon-deploy-poster": {
+      "name": "Deploy To The Moon poster",
+      "price": 30.0,
+      "photo": "assets/p/moon-deploy-poster.png",
+      "sizes": [
+        "18x24"
+      ]
+    },
+    "snow-fn-poster": {
+      "name": "let it snow() poster",
+      "price": 30.0,
+      "photo": "assets/p/snow-fn-poster.png",
+      "sizes": [
+        "18x24"
+      ]
+    },
+    "coffee-powered-poster": {
+      "name": "Powered By Coffee poster",
+      "price": 30.0,
+      "photo": "assets/p/coffee-powered-poster.png",
+      "sizes": [
+        "18x24"
+      ]
+    },
+    "drop-monday-poster": {
+      "name": "DROP TABLE monday poster",
+      "price": 30.0,
+      "photo": "assets/p/drop-monday-poster.png",
+      "sizes": [
+        "18x24"
+      ]
+    },
+    "regex-poster": {
+      "name": "Two Problems poster",
+      "price": 30.0,
+      "photo": "assets/p/regex-poster.png",
+      "sizes": [
+        "18x24"
+      ]
+    },
+    "naughty-nice-poster": {
+      "name": "Naughty To Nice poster",
+      "price": 30.0,
+      "photo": "assets/p/naughty-nice-poster.png",
+      "sizes": [
+        "18x24"
+      ]
+    },
+    "prod-db-poster": {
+      "name": "Production Database poster",
+      "price": 30.0,
+      "photo": "assets/p/prod-db-poster.png",
+      "sizes": [
+        "18x24"
+      ]
+    },
+    "lgtm-poster": {
+      "name": "LGTM poster",
+      "price": 30.0,
+      "photo": "assets/p/lgtm-poster.png",
+      "sizes": [
+        "18x24"
+      ]
+    },
     "first-dependency-mug": {
       "name": "First Dependency mug",
       "price": 18.0,

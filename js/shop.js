@@ -103,12 +103,16 @@
     return s + finish(id, sleeves + ' ' + torso + ' ' + band + ' ' + cuffs) + '</svg>';
   };
   // Pixel art used on posters and mugs. One letter per pixel, colours from PAL.
-  var PAL = { y: '#FFD43B', w: '#F2B705', o: '#FF8C1A', k: '#15181D', s: '#FFD166', g: '#3FB950', G: '#2A8A48', r: '#FF5D5D', t: '#8B5A2B' };
+  var PAL = { y: '#FFD43B', w: '#F2B705', o: '#FF8C1A', k: '#15181D', s: '#FFD166', g: '#3FB950', G: '#2A8A48', r: '#FF5D5D', t: '#8B5A2B', W: '#F2F4F7', B: '#5EA8FF', c: '#6B3E26', n: '#C9CED6', R: '#D7263D' };
   var ART = {
     duck: ['.........yyyy...', '........yyyyyy..', '........yykyyyoo', '........yyyyyyoo', '.........yyyy...', 'y.......yyyyy...',
            'yy..yyyyyyyyyy..', 'yyyyyyyyyyyyyyy.', 'yyyyyywwwwyyyyy.', '.yyyyyywwyyyyy..', '..yyyyyyyyyyy...', '....yyyyyyy.....'],
     tree: ['......s......', '.....sss.....', '......g......', '.....ggg.....', '....ggrgg....', '.....ggg.....', '....gGggg....',
-           '...gggggsg...', '....ggggg....', '...ggrggggG..', '..gggggggrgg.', '.gGgggsgggggg', '.....ttt.....', '.....ttt.....']
+           '...gggggsg...', '....ggggg....', '...ggrggggG..', '..gggggggrgg.', '.gGgggsgggggg', '.....ttt.....', '.....ttt.....'],
+    bug: ['..k.......k..', '...k.....k...', '....kkkkk....', '...kRRkRRk...', 'k.kRRRkRRRk.k', '.kkRkRkRkRkk.', '..kRRRkRRRk..', '.kkRkRkRkRkk.', 'k.kRRRkRRRk.k', '...kRRkRRk...', '....kkkkk....'],
+    rocket: ['.....R.....', '....RRR....', '...RWWWR...', '...WWWWW...', '...WBBBW...', '...WBBBW...', '...WWWWW...', '...WWWWW...', '..RWWWWWR..', '.RRWWWWWRR.', '.RR.WWW.RR.', '.R..oso..R.', '....oso....', '.....o.....'],
+    snowman: ['...kkkkk...', '...kkkkk...', '..kkkkkkk..', '...WWWWW...', '..WWkWkWW..', '..WWWoWWW..', '..WWWWWWW..', '...RRRRR...', 't.WWWWWWW.t', '.tWWWkWWWt.', '.WWWWWWWWW.', '.WWWWkWWWW.', '.WWWWWWWWW.', '..WWWWWWW..'],
+    cup: ['...n..n..n....', '..n..n..n.....', '...n..n..n....', '..............', '.WWWWWWWWW....', '.WcccccccW....', '.WWWWWWWWWWW..', '.WWWWWWWWW..W.', '.WWWWWWWWW..W.', '.WWWWWWWWWWW..', '..WWWWWWW.....', 'WWWWWWWWWWW...']
   };
   var pixArt = function (name, cx, top, maxW, maxH) {
     var a = ART[name]; if (!a) return '';
@@ -126,13 +130,12 @@
       '<rect x="' + X + '" y="' + Y + '" width="' + W + '" height="' + H + '" fill="' + b + '"/>';
     var look = p.look || 'type', ix = X + 26, iw = W - 52, cx = X + W / 2;
     if (look === 'warn') { // hazard stripes all round
-      var st = '';
-      for (var k = -H; k < W + H; k += 28) st += 'M' + (X + k) + ',' + Y + ' l' + H + ',' + H + ' l14,0 l-' + H + ',-' + H + ' Z ';
+      s += '<pattern id="' + id + 'h" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="14" height="28" fill="' + ink + '"/></pattern>';
       s += '<clipPath id="' + id + 'w"><path fill-rule="evenodd" d="M' + X + ',' + Y + 'h' + W + 'v' + H + 'h-' + W + 'Z M' + (X + 20) + ',' + (Y + 20) + 'v' + (H - 40) + 'h' + (W - 40) + 'v-' + (H - 40) + 'Z"/></clipPath>' +
-        '<path clip-path="url(#' + id + 'w)" d="' + st + '" fill="' + ink + '"/>' +
+        '<rect clip-path="url(#' + id + 'w)" x="' + X + '" y="' + Y + '" width="' + W + '" height="' + H + '" fill="url(#' + id + 'h)"/>' +
         '<rect x="' + (X + 34) + '" y="' + (Y + 34) + '" width="' + (W - 68) + '" height="' + (H - 68) + '" fill="none" stroke="' + ink + '" stroke-width="3"/>';
       s += '<path d="M' + cx + ',' + (Y + 58) + ' l26,46 h-52 Z" fill="none" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/><path d="M' + cx + ',' + (Y + 74) + ' v16 m0,7 v1" stroke="' + ink + '" stroke-width="5" stroke-linecap="round"/>';
-      s += quote(p.front, { x: cx, y: Y + 126, w: iw - 40, h: 190 }, p.font, ink, p.ink2);
+      s += quote(p.front, { x: cx, y: Y + 124, w: iw - 84, h: 186 }, p.font, ink, p.ink2);
     } else if (look === 'term' || look === 'diff') { // a terminal window
       var tx = X + 20, ty = Y + 24, tw = W - 40, th = 300;
       s += '<rect x="' + tx + '" y="' + ty + '" width="' + tw + '" height="' + th + '" rx="8" fill="' + (light ? 'rgba(0,0,0,.06)' : 'rgba(255,255,255,.06)') + '" stroke="' + (light ? 'rgba(0,0,0,.15)' : 'rgba(255,255,255,.14)') + '"/>' +
@@ -153,7 +156,8 @@
     } else {
       s += quote(p.front, { x: cx, y: Y + 34, w: iw, h: 300 }, p.font, ink, p.ink2);
     }
-    if (p.note) s += '<path d="M' + ix + ',' + (Y + H - 52) + 'h' + iw + '" stroke="' + dim + '" stroke-width="1"/>' +
+    if (p.note && look === 'warn') s += '<text x="' + cx + '" y="' + (Y + H - 50) + '" text-anchor="middle" font-size="' + Math.min(11, (iw - 60) / (p.note.length * .6)).toFixed(1) + '" fill="' + ink + '" font-family=\'' + MONO + '\' font-weight="700">' + esc(p.note) + '</text>';
+    else if (p.note) s += '<path d="M' + ix + ',' + (Y + H - 52) + 'h' + iw + '" stroke="' + dim + '" stroke-width="1"/>' +
       '<text x="' + ix + '" y="' + (Y + H - 30) + '" font-size="' + Math.min(11, iw / (p.note.length * .6)).toFixed(1) + '" fill="' + (look === 'warn' ? ink : dim) + '" font-family=\'' + MONO + '\' font-weight="600">' + esc(p.note) + '</text>';
     s += '<rect x="' + X + '" y="' + Y + '" width="' + W + '" height="' + H + '" fill="url(#' + id + 'l)" pointer-events="none"/>';
     // two binder clips
