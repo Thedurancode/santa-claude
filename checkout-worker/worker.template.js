@@ -460,7 +460,7 @@ async function createSession(req, env, h) {
   const product = id => { const p = CATALOG.products[id], o = over[id] || {}; return p && !o.hidden ? Object.assign({}, p, o.price ? { price: o.price } : {}) : null; };
   const lines = (Array.isArray(body.items) ? body.items : []).slice(0, 30).map(l => ({
     p: product(l.id), id: l.id, size: String(l.size), qty: Math.max(1, Math.min(10, parseInt(l.qty, 10) || 1))
-  })).filter(l => l.p && CATALOG.sizes.includes(l.size));
+  })).filter(l => l.p && (l.p.sizes || CATALOG.sizes).includes(l.size));
   if (!lines.length) return json({ error: 'Your bag is empty' }, 400, h);
 
   const count = lines.reduce((s, l) => s + l.qty, 0);

@@ -90,6 +90,7 @@ img { display: block; max-width: 100%; height: auto; }
 .size { height: 52px; border-radius: 14px; border: 1.5px solid var(--line); background: #fff; font-weight: 700; font-size: 1.02rem; transition: border-color .15s, background .15s, color .15s; }
 .size:hover { border-color: var(--green); }
 .size[aria-checked="true"] { background: var(--green); border-color: var(--green); color: var(--blush); }
+.sizes.one { grid-template-columns: minmax(0, 160px); }
 .sizes.nudge { animation: nudge .45s; }
 @keyframes nudge { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
 .size-hint { margin-top: 8px; color: var(--red-dark); font-weight: 700; }

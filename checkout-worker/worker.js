@@ -199,6 +199,166 @@ const CATALOG = {
       "name": "Binary Hi knit sweater",
       "price": 84.0,
       "photo": "assets/p/binary-hi-knit.png"
+    },
+    "ship-it-poster": {
+      "name": "Ship It poster",
+      "price": 30.0,
+      "photo": "assets/p/ship-it-poster.png",
+      "sizes": [
+        "18x24"
+      ]
+    },
+    "works-in-prod-poster": {
+      "name": "Works In Production poster",
+      "price": 30.0,
+      "photo": "assets/p/works-in-prod-poster.png",
+      "sizes": [
+        "18x24"
+      ]
+    },
+    "ten-kinds-poster": {
+      "name": "10 Kinds Of People poster",
+      "price": 30.0,
+      "photo": "assets/p/ten-kinds-poster.png",
+      "sizes": [
+        "18x24"
+      ]
+    },
+    "duck-poster": {
+      "name": "Rubber Duck Debugging poster",
+      "price": 30.0,
+      "photo": "assets/p/duck-poster.png",
+      "sizes": [
+        "18x24"
+      ]
+    },
+    "git-blame-poster": {
+      "name": "git blame poster",
+      "price": 30.0,
+      "photo": "assets/p/git-blame-poster.png",
+      "sizes": [
+        "18x24"
+      ]
+    },
+    "fix-things-poster": {
+      "name": "Move Fast And Fix Things poster",
+      "price": 30.0,
+      "photo": "assets/p/fix-things-poster.png",
+      "sizes": [
+        "18x24"
+      ]
+    },
+    "dont-touch-poster": {
+      "name": "It Works, Don’t Touch It poster",
+      "price": 30.0,
+      "photo": "assets/p/dont-touch-poster.png",
+      "sizes": [
+        "18x24"
+      ]
+    },
+    "read-error-poster": {
+      "name": "Read The Error Message poster",
+      "price": 30.0,
+      "photo": "assets/p/read-error-poster.png",
+      "sizes": [
+        "18x24"
+      ]
+    },
+    "console-log-poster": {
+      "name": "console.log Debugging poster",
+      "price": 30.0,
+      "photo": "assets/p/console-log-poster.png",
+      "sizes": [
+        "18x24"
+      ]
+    },
+    "commitmas-poster": {
+      "name": "Merry Commitmas poster",
+      "price": 30.0,
+      "photo": "assets/p/commitmas-poster.png",
+      "sizes": [
+        "18x24"
+      ]
+    },
+    "first-dependency-mug": {
+      "name": "First Dependency mug",
+      "price": 18.0,
+      "photo": "assets/p/first-dependency-mug.png",
+      "sizes": [
+        "11oz"
+      ]
+    },
+    "bug-mug": {
+      "name": "Not A Bug, A Mug",
+      "price": 18.0,
+      "photo": "assets/p/bug-mug.png",
+      "sizes": [
+        "11oz"
+      ]
+    },
+    "ok-mug": {
+      "name": "200 OK mug",
+      "price": 18.0,
+      "photo": "assets/p/ok-mug.png",
+      "sizes": [
+        "11oz"
+      ]
+    },
+    "commit-coffee-mug": {
+      "name": "git commit coffee mug",
+      "price": 18.0,
+      "photo": "assets/p/commit-coffee-mug.png",
+      "sizes": [
+        "11oz"
+      ]
+    },
+    "cdd-mug": {
+      "name": "Caffeine-Driven Development mug",
+      "price": 18.0,
+      "photo": "assets/p/cdd-mug.png",
+      "sizes": [
+        "11oz"
+      ]
+    },
+    "compiling-mug": {
+      "name": "Do Not Disturb, Compiling mug",
+      "price": 18.0,
+      "photo": "assets/p/compiling-mug.png",
+      "sizes": [
+        "11oz"
+      ]
+    },
+    "sudo-refill-mug": {
+      "name": "sudo refill mug",
+      "price": 18.0,
+      "photo": "assets/p/sudo-refill-mug.png",
+      "sizes": [
+        "11oz"
+      ]
+    },
+    "duck-mug": {
+      "name": "Rubber Duck mug",
+      "price": 18.0,
+      "photo": "assets/p/duck-mug.png",
+      "sizes": [
+        "11oz"
+      ]
+    },
+    "tests-pass-mug": {
+      "name": "Silent Night, Tests Pass mug",
+      "price": 18.0,
+      "photo": "assets/p/tests-pass-mug.png",
+      "sizes": [
+        "11oz"
+      ]
+    },
+    "rest-mug": {
+      "name": "GET /rest mug",
+      "price": 18.0,
+      "photo": "assets/p/rest-mug.png",
+      "sizes": [
+        "11oz"
+      ]
     }
   },
   "bundle": {
@@ -635,7 +795,7 @@ async function createSession(req, env, h) {
   const product = id => { const p = CATALOG.products[id], o = over[id] || {}; return p && !o.hidden ? Object.assign({}, p, o.price ? { price: o.price } : {}) : null; };
   const lines = (Array.isArray(body.items) ? body.items : []).slice(0, 30).map(l => ({
     p: product(l.id), id: l.id, size: String(l.size), qty: Math.max(1, Math.min(10, parseInt(l.qty, 10) || 1))
-  })).filter(l => l.p && CATALOG.sizes.includes(l.size));
+  })).filter(l => l.p && (l.p.sizes || CATALOG.sizes).includes(l.size));
   if (!lines.length) return json({ error: 'Your bag is empty' }, 400, h);
 
   const count = lines.reduce((s, l) => s + l.qty, 0);

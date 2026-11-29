@@ -6,6 +6,10 @@
   var S = window.SHOP, $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var track = window.shopTrack || function () {};
   var byId = {}; S.products.forEach(function (p) { byId[p.id] = p; });
+  var sizesFor = function (p) { return (S.typeSizes && S.typeSizes[p.type]) || S.sizes; };
+  var sizeName = function (z) { return (S.sizeLabels && S.sizeLabels[z]) || z; };
+  var APPAREL = { hoodie: 1, tee: 1, sweater: 1 };
+  var family = function (p) { return APPAREL[p.type || 'hoodie'] ? 'apparel' : p.type; };
   var money = function (n) { return '$' + (Math.round(n * 100) / 100).toFixed(n % 1 ? 2 : 0); };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
 
@@ -15,10 +19,10 @@
   var MONO = '"JetBrains Mono", ui-monospace, monospace', SANS = 'Archivo, system-ui, sans-serif', PIX = 'Silkscreen, monospace';
   var FONT = { mono: [MONO, 700, .6], sans: [SANS, 900, .64], pix: [PIX, 700, .72] };
   // lines: strings, '^' prefix = accent colour. box: centre x, top y, width, height.
-  var quote = function (lines, box, font, ink, ink2) {
+  var quote = function (lines, box, font, ink, ink2, left) {
     var f = FONT[font] || FONT.mono, cw = f[2], code = font !== 'sans';
     var L = lines.map(function (l) { return { t: l.replace(/^\^/, ''), c: l.charAt(0) === '^' ? ink2 : ink }; });
-    var longest = Math.max.apply(null, L.map(function (l) { return l.t.length; }));
+    var longest = Math.max.apply(null, L.map(function (l) { return l.t.length; })) || 1;
     var sizes, gap;
     if (code) { // code: one size, so columns line up; left-aligned when there is indentation
       var one = Math.min(box.w / (longest * cw), box.h / (L.length * 1.3), 40);
@@ -28,7 +32,7 @@
     }
     var total = sizes.reduce(function (a, z) { return a + z * (1 + gap); }, 0) - sizes[sizes.length - 1] * gap;
     if (total > box.h) { var k = box.h / total; sizes = sizes.map(function (z) { return z * k; }); total = box.h; }
-    var indent = code && L.some(function (l) { return /^\s/.test(l.t); });
+    var indent = code && (left || L.some(function (l) { return /^\s/.test(l.t); }));
     var x = indent ? box.x - longest * cw * sizes[0] / 2 : box.x, y = box.y + (box.h - total) / 2, out = '';
     L.forEach(function (l, i) {
       y += sizes[i] * .8;
@@ -98,7 +102,90 @@
               : quote(p.front, { x: 250, y: 190, w: 170, h: 196 }, p.font, p.ink, p.ink2);
     return s + finish(id, sleeves + ' ' + torso + ' ' + band + ' ' + cuffs) + '</svg>';
   };
+  // Pixel art used on posters and mugs. One letter per pixel, colours from PAL.
+  var PAL = { y: '#FFD43B', w: '#F2B705', o: '#FF8C1A', k: '#15181D', s: '#FFD166', g: '#3FB950', G: '#2A8A48', r: '#FF5D5D', t: '#8B5A2B' };
+  var ART = {
+    duck: ['.........yyyy...', '........yyyyyy..', '........yykyyyoo', '........yyyyyyoo', '.........yyyy...', 'y.......yyyyy...',
+           'yy..yyyyyyyyyy..', 'yyyyyyyyyyyyyyy.', 'yyyyyywwwwyyyyy.', '.yyyyyywwyyyyy..', '..yyyyyyyyyyy...', '....yyyyyyy.....'],
+    tree: ['......s......', '.....sss.....', '......g......', '.....ggg.....', '....ggrgg....', '.....ggg.....', '....gGggg....',
+           '...gggggsg...', '....ggggg....', '...ggrggggG..', '..gggggggrgg.', '.gGgggsgggggg', '.....ttt.....', '.....ttt.....']
+  };
+  var pixArt = function (name, cx, top, maxW, maxH) {
+    var a = ART[name]; if (!a) return '';
+    var cols = a[0].length, s = Math.min(maxW / cols, maxH / a.length), x0 = cx - cols * s / 2, out = '';
+    a.forEach(function (row, j) { for (var i = 0; i < row.length; i++) if (PAL[row[i]]) out += px(x0 + i * s, top + j * s, s, PAL[row[i]]); });
+    return out;
+  };
+  // Poster: an 18 × 24 print held on the wall by two clips.
+  var poster = function (p) {
+    var id = 'p' + (uid++), b = p.body, ink = p.ink, X = 96, Y = 40, W = 308, H = 411, light = shade(b);
+    var dim = light ? 'rgba(21,24,29,.55)' : 'rgba(255,255,255,.55)';
+    var s = '<svg class="hoodie-svg poster-svg" viewBox="40 10 420 510" role="img" aria-label="' + esc(p.name) + '">' +
+      '<defs><linearGradient id="' + id + 'l" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".10"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".10"/></linearGradient></defs>' +
+      '<rect x="' + (X + 6) + '" y="' + (Y + 12) + '" width="' + W + '" height="' + H + '" fill="#000" opacity=".18" style="filter:blur(6px)"/>' +
+      '<rect x="' + X + '" y="' + Y + '" width="' + W + '" height="' + H + '" fill="' + b + '"/>';
+    var look = p.look || 'type', ix = X + 26, iw = W - 52, cx = X + W / 2;
+    if (look === 'warn') { // hazard stripes all round
+      var st = '';
+      for (var k = -H; k < W + H; k += 28) st += 'M' + (X + k) + ',' + Y + ' l' + H + ',' + H + ' l14,0 l-' + H + ',-' + H + ' Z ';
+      s += '<clipPath id="' + id + 'w"><path fill-rule="evenodd" d="M' + X + ',' + Y + 'h' + W + 'v' + H + 'h-' + W + 'Z M' + (X + 20) + ',' + (Y + 20) + 'v' + (H - 40) + 'h' + (W - 40) + 'v-' + (H - 40) + 'Z"/></clipPath>' +
+        '<path clip-path="url(#' + id + 'w)" d="' + st + '" fill="' + ink + '"/>' +
+        '<rect x="' + (X + 34) + '" y="' + (Y + 34) + '" width="' + (W - 68) + '" height="' + (H - 68) + '" fill="none" stroke="' + ink + '" stroke-width="3"/>';
+      s += '<path d="M' + cx + ',' + (Y + 58) + ' l26,46 h-52 Z" fill="none" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/><path d="M' + cx + ',' + (Y + 74) + ' v16 m0,7 v1" stroke="' + ink + '" stroke-width="5" stroke-linecap="round"/>';
+      s += quote(p.front, { x: cx, y: Y + 126, w: iw - 40, h: 190 }, p.font, ink, p.ink2);
+    } else if (look === 'term' || look === 'diff') { // a terminal window
+      var tx = X + 20, ty = Y + 24, tw = W - 40, th = 300;
+      s += '<rect x="' + tx + '" y="' + ty + '" width="' + tw + '" height="' + th + '" rx="8" fill="' + (light ? 'rgba(0,0,0,.06)' : 'rgba(255,255,255,.06)') + '" stroke="' + (light ? 'rgba(0,0,0,.15)' : 'rgba(255,255,255,.14)') + '"/>' +
+        '<path d="M' + tx + ',' + (ty + 24) + 'h' + tw + '" stroke="' + (light ? 'rgba(0,0,0,.15)' : 'rgba(255,255,255,.14)') + '"/>' +
+        '<circle cx="' + (tx + 14) + '" cy="' + (ty + 12) + '" r="4" fill="#FF5F57"/><circle cx="' + (tx + 28) + '" cy="' + (ty + 12) + '" r="4" fill="#FEBC2E"/><circle cx="' + (tx + 42) + '" cy="' + (ty + 12) + '" r="4" fill="#28C840"/>';
+      if (look === 'diff') {
+        var L = p.front, n = L.length, longest = Math.max.apply(null, L.map(function (l) { return l.length; }));
+        var fz = Math.min((tw - 28) / (longest * .6), (th - 60) / (n * 1.55)), y = ty + 24 + (th - 24 - n * fz * 1.55) / 2;
+        L.forEach(function (l) {
+          var c = l[0] === '-' ? '#F85149' : l[0] === '+' ? '#3FB950' : null;
+          if (c) s += '<rect x="' + tx + '" y="' + y.toFixed(1) + '" width="' + tw + '" height="' + (fz * 1.45).toFixed(1) + '" fill="' + c + '" opacity=".18"/>';
+          s += '<text x="' + (tx + 14) + '" y="' + (y + fz * 1.08).toFixed(1) + '" font-size="' + fz.toFixed(1) + '" fill="' + (c || dim) + '" font-family=\'' + MONO + '\' font-weight="700" xml:space="preserve" style="white-space:pre">' + esc(l) + '</text>';
+          y += fz * 1.55;
+        });
+      } else s += quote(p.front, { x: cx, y: ty + 50, w: tw - 36, h: th - 80 }, p.font, ink, p.ink2, true);
+    } else if (look === 'pix') {
+      s += pixArt(p.art, cx, Y + 40, iw - 40, 186) + quote(p.front, { x: cx, y: Y + 246, w: iw, h: 90 }, p.font, ink, p.ink2);
+    } else {
+      s += quote(p.front, { x: cx, y: Y + 34, w: iw, h: 300 }, p.font, ink, p.ink2);
+    }
+    if (p.note) s += '<path d="M' + ix + ',' + (Y + H - 52) + 'h' + iw + '" stroke="' + dim + '" stroke-width="1"/>' +
+      '<text x="' + ix + '" y="' + (Y + H - 30) + '" font-size="' + Math.min(11, iw / (p.note.length * .6)).toFixed(1) + '" fill="' + (look === 'warn' ? ink : dim) + '" font-family=\'' + MONO + '\' font-weight="600">' + esc(p.note) + '</text>';
+    s += '<rect x="' + X + '" y="' + Y + '" width="' + W + '" height="' + H + '" fill="url(#' + id + 'l)" pointer-events="none"/>';
+    // two binder clips
+    [X + 62, X + W - 62].forEach(function (c) { s += '<rect x="' + (c - 15) + '" y="' + (Y - 8) + '" width="30" height="18" rx="2" fill="#2A2D33"/><path d="M' + (c - 10) + ',' + (Y - 8) + ' L' + (c - 6) + ',' + (Y - 26) + ' M' + (c + 10) + ',' + (Y - 8) + ' L' + (c + 6) + ',' + (Y - 26) + '" stroke="#9AA1AB" stroke-width="2.4" fill="none" stroke-linecap="round"/>'; });
+    return s + '</svg>';
+  };
+  // Mug: 11 oz ceramic, a print on each side. The back view turns it round, so the handle swaps sides.
+  var mug = function (p, view) {
+    var id = 'm' + (uid++), b = p.body, back = view === 'back', light = shade(b);
+    var line = light ? 'rgba(22,28,40,.18)' : 'rgba(0,0,0,.35)';
+    var body = 'M120,128 L340,128 L336,428 C335,446 322,454 306,454 L154,454 C138,454 125,446 124,428 Z';
+    var g = '<g' + (back ? ' transform="translate(500,0) scale(-1,1)"' : '') + '>' +
+      '<path d="M336,182 C398,180 414,214 414,262 C414,318 392,352 332,358" fill="none" stroke="' + line + '" stroke-width="30" stroke-linecap="round"/>' +
+      '<path d="M336,182 C398,180 414,214 414,262 C414,318 392,352 332,358" fill="none" stroke="' + b + '" stroke-width="27" stroke-linecap="round"/>' +
+      '<path d="M336,206 C380,206 390,232 390,262 C390,300 376,328 334,334" fill="none" stroke="' + line + '" stroke-width="1.2"/>' +
+      '<path d="' + body + '" fill="' + b + '" stroke="' + line + '" stroke-width="1.4"/></g>';
+    var s = '<svg class="hoodie-svg mug-svg" viewBox="40 10 420 510" role="img" aria-label="' + esc(p.name) + ', ' + (back ? 'back' : 'front') + '">' + defs(id) +
+      '<ellipse cx="250" cy="462" rx="170" ry="12" fill="#000" opacity=".14"/>' + g;
+    var cx = back ? 270 : 230, lines = back ? (p.back || p.front) : p.front;
+    if (p.art && !back) s += pixArt(p.art, cx, 168, 120, 108) + quote(lines, { x: cx, y: 292, w: 168, h: 92 }, p.font, p.ink, p.ink2);
+    else s += quote(lines, { x: cx, y: 176, w: 172, h: 222 }, p.font, p.ink, p.ink2);
+    var bx = back ? 'M160,128 L380,128 L376,428 C375,446 362,454 346,454 L194,454 C178,454 165,446 164,428 Z' : body;
+    s += '<path d="' + bx + '" fill="url(#' + id + 's)" style="mix-blend-mode:multiply" pointer-events="none"/><path d="' + bx + '" fill="url(#' + id + 'v)" pointer-events="none"/>';
+    // the rim, with coffee inside
+    var rx = back ? 270 : 230;
+    s += '<ellipse cx="' + rx + '" cy="128" rx="110" ry="15" fill="' + b + '" stroke="' + line + '" stroke-width="1.4"/>' +
+      '<ellipse cx="' + rx + '" cy="129" rx="101" ry="11" fill="#3A2216"/><ellipse cx="' + (rx - 18) + '" cy="127" rx="44" ry="3.5" fill="#fff" opacity=".12"/>';
+    return s + '</svg>';
+  };
   var hoodie = function (p, view) {
+    if (p.type === 'poster') return poster(p);
+    if (p.type === 'mug') return mug(p, view);
     if (p.type === 'tee') return tee(p, view);
     if (p.type === 'sweater') return sweater(p, view);
     var id = 'h' + (uid++), b = p.body, ink = p.ink, back = view === 'back';
@@ -144,7 +231,7 @@
 
   /* ───────── bag ───────── */
   var bag = [];
-  try { bag = JSON.parse(localStorage.getItem('sc-bag') || '[]').filter(function (l) { return byId[l.id] && S.sizes.indexOf(l.size) > -1 && l.qty > 0; }); } catch (e) { bag = []; }
+  try { bag = JSON.parse(localStorage.getItem('sc-bag') || '[]').filter(function (l) { return byId[l.id] && sizesFor(byId[l.id]).indexOf(l.size) > -1 && l.qty > 0; }); } catch (e) { bag = []; }
   var save = function () { try { localStorage.setItem('sc-bag', JSON.stringify(bag)); } catch (e) {} };
   var count = function () { return bag.reduce(function (s, l) { return s + l.qty; }, 0); };
   var unitPrice = function (l) { var p = byId[l.id]; return count() >= S.bundle.qty ? p.price * (1 - S.bundle.percentOff / 100) : p.price; };
@@ -160,7 +247,7 @@
 
   /* ───────── product page ───────── */
   var cur = byId[(location.hash || '').slice(1)] || S.products[0], view = 'front', size = null;
-  var hasBack = function (p) { return !p.photos || p.photos.length > 1; };
+  var hasBack = function (p) { return p.type !== 'poster' && (!p.photos || p.photos.length > 1); };
   var pdp = $('#pdp');
   var stage = $('.stage', pdp), stageArt = $('.stage-art', pdp);
   var drawStage = function (animate) {
@@ -183,18 +270,24 @@
     $('.sticky-name').textContent = cur.name;
     $('.sticky-price').textContent = money(cur.price);
     var row = $('.swatches', pdp), keep = row.scrollLeft;
-    row.innerHTML = S.products.map(function (p) {
+    row.innerHTML = S.products.filter(function (p) { return family(p) === family(cur); }).map(function (p) {
       return '<button class="swatch" type="button" role="radio" aria-checked="' + (p === cur) + '" data-id="' + p.id + '" style="--c:' + p.body + '" aria-label="' + esc(p.name) + '">' + (p.photos ? '<img src="' + p.photos[0] + '" alt="" loading="lazy" decoding="async">' : hoodie(p, 'front')) + '</button>';
     }).join('');
     row.scrollLeft = keep;
     $('.details', pdp).innerHTML = ((S.details[cur.type] || S.details.hoodie) || []).map(function (d, i) { return '<details' + (i === 0 ? ' open' : '') + '><summary>' + esc(d[0]) + '</summary><p>' + esc(d[1]) + '</p></details>'; }).join('');
     $('.swatch-name', pdp).textContent = cur.name;
+    var zs = sizesFor(cur), one = zs.length === 1;
+    $('.sizes', pdp).innerHTML = zs.map(function (z) { return '<button class="size" type="button" role="radio" aria-checked="false" data-size="' + z + '">' + esc(sizeName(z)) + '</button>'; }).join('');
+    $('.sizes', pdp).classList.toggle('one', one);
+        $('.guide-link', pdp).hidden = !APPAREL[cur.type || 'hoodie'];
+    $('.ret-note', pdp).textContent = (S.returnsByType && S.returnsByType[cur.type]) || S.returns;
+    setSize(one ? zs[0] : zs.indexOf(size) > -1 ? size : null);
   };
   var setSize = function (s) {
     size = s;
     $$('.size', pdp).forEach(function (b) { b.setAttribute('aria-checked', b.dataset.size === s); });
     $('.size-hint', pdp).hidden = true;
-    $('.add-btn .add-label', pdp).textContent = s ? 'Add size ' + s + ' to bag' : 'Add to bag';
+    $('.add-btn .add-label', pdp).textContent = s && sizesFor(cur).length > 1 ? 'Add size ' + s + ' to bag' : 'Add to bag';
   };
   var choose = function (p, scroll) {
     if (p === cur) return;
@@ -205,9 +298,7 @@
     if (scroll) pdp.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   };
 
-  $('.sizes', pdp).innerHTML = S.sizes.map(function (s) { return '<button class="size" type="button" role="radio" aria-checked="false" data-size="' + s + '">' + s + '</button>'; }).join('');
   $('.ship-note', pdp).textContent = S.shipsIn;
-  $('.ret-note', pdp).textContent = S.returns;
   // the quote ticker: every product's quote, twice over so the loop is seamless
   var tick = S.products.filter(function (p) { return p.front; }).map(function (p) { return '<span>' + esc((p.back || p.front).map(function (l) { return l.replace(/^\^/, '').trim(); }).join(' ')) + '</span>'; }).join('');
   $$('.ticker-run').forEach(function (t) { t.innerHTML = tick + tick; });
@@ -324,14 +415,14 @@
 
   /* ───────── collection ───────── */
   $('.grid').innerHTML = S.products.map(function (p) {
-    return '<article class="card' + (p === cur ? ' is-current' : '') + (p.photos ? ' photo' : '') + '" data-id="' + p.id + '" data-type="' + (p.type || 'hoodie') + '" style="--tint:' + p.body + '">' +
+    return '<article class="card' + (p === cur ? ' is-current' : '') + (p.photos ? ' photo' : '') + '" data-id="' + p.id + '" data-type="' + (p.type || 'hoodie') + '" data-family="' + family(p) + '" style="--tint:' + p.body + '">' +
       '<button class="card-pic" type="button" aria-label="See the ' + esc(p.name) + '">' + '<span class="card-front">' + picture(p, 'front') + '</span>' + (hasBack(p) ? '<span class="card-back">' + picture(p, 'back') + '</span>' : '') + (p.badge ? '<span class="card-badge">' + esc(p.badge) + '</span>' : '') + '</button>' +
-      '<div class="card-row"><h3>' + esc(p.name.replace(/\s+(hoodie|tee|t-shirt|knit sweater|sweater)$/i, '')) + '</h3><p>' + money(p.price) + '</p></div>' +
+      '<div class="card-row"><h3>' + esc(p.name.replace(/\s+(hoodie|tee|t-shirt|knit sweater|sweater|poster|mug)$/i, '')) + '</h3><p>' + money(p.price) + '</p></div>' +
       '</article>';
   }).join('');
   // filter chips
   var types = {}; S.products.forEach(function (p) { types[p.type || 'hoodie'] = (types[p.type || 'hoodie'] || 0) + 1; });
-  var LABEL = { hoodie: 'Hoodies', tee: 'Tees', sweater: 'Knit sweaters' };
+  var LABEL = { hoodie: 'Hoodies', tee: 'Tees', sweater: 'Knit sweaters', poster: 'Posters', mug: 'Mugs' };
   var filters = $('.filters');
   if (Object.keys(types).length > 1) {
     filters.innerHTML = '<button type="button" aria-pressed="true" data-f="all">All <span>' + S.products.length + '</span></button>' + Object.keys(types).map(function (t) { return '<button type="button" aria-pressed="false" data-f="' + t + '">' + (LABEL[t] || t) + ' <span>' + types[t] + '</span></button>'; }).join('');
@@ -362,20 +453,22 @@
       bar.classList.toggle('done', left <= 0);
     } else bar.hidden = true;
     if (!n) {
-      body.innerHTML = '<div class="bag-empty"><p>Your bag is empty.</p><button class="pill-btn ghost" type="button" data-close>Pick a hoodie</button></div>';
+      body.innerHTML = '<div class="bag-empty"><p>Your bag is empty.</p><button class="pill-btn ghost" type="button" data-close>Browse designs</button></div>';
     } else {
       body.innerHTML = bag.map(function (l, i) {
         var p = byId[l.id], u = unitPrice(l), off = u < p.price;
         return '<div class="line" style="--tint:' + p.body + '"><div class="line-pic">' + picture(p, 'front') + '</div>' +
-          '<div class="line-info"><p class="line-name">' + esc(p.name) + '</p><p class="line-meta">Size ' + l.size + '</p>' +
+          '<div class="line-info"><p class="line-name">' + esc(p.name) + '</p><p class="line-meta">' + (sizesFor(p).length > 1 ? 'Size ' : '') + esc(sizeName(l.size)) + '</p>' +
           '<div class="stepper"><button type="button" data-step="-1" data-i="' + i + '" aria-label="One fewer">−</button><span aria-live="polite">' + l.qty + '</span><button type="button" data-step="1" data-i="' + i + '" aria-label="One more">+</button></div></div>' +
           '<div class="line-price">' + (off ? '<s>' + money(p.price * l.qty) + '</s>' : '') + '<b>' + money(u * l.qty) + '</b><button type="button" class="line-rm" data-rm="' + i + '">Remove</button></div></div>';
       }).join('');
       // nudge toward the bundle
       if (n < S.bundle.qty) {
         var others = S.products.filter(function (p) { return !bag.some(function (l) { return l.id === p.id; }); });
-        var pick = others[0] || S.products[0], lastSize = bag[bag.length - 1].size;
-        body.innerHTML += '<div class="upsell" style="--tint:' + pick.body + '"><div class="line-pic">' + picture(pick, 'front') + '</div><div><p><b>Add a second hoodie and save ' + S.bundle.percentOff + '% on both.</b></p><p class="line-meta">' + esc(pick.name) + ', size ' + lastSize + ', ' + money(pick.price * (1 - S.bundle.percentOff / 100)) + '</p></div><button type="button" class="pill-btn small" data-upsell="' + pick.id + '" data-size="' + lastSize + '">Add</button></div>';
+        var lastSize = bag[bag.length - 1].size, fits = others.filter(function (p) { return sizesFor(p).indexOf(lastSize) > -1; });
+        var pick = fits[0] || others[0] || S.products[0];
+        if (sizesFor(pick).indexOf(lastSize) < 0) lastSize = sizesFor(pick)[0];
+        body.innerHTML += '<div class="upsell" style="--tint:' + pick.body + '"><div class="line-pic">' + picture(pick, 'front') + '</div><div><p><b>Add one more and save ' + S.bundle.percentOff + '% on both.</b></p><p class="line-meta">' + esc(pick.name) + ', ' + (sizesFor(pick).length > 1 ? 'size ' : '') + esc(sizeName(lastSize)) + ', ' + money(pick.price * (1 - S.bundle.percentOff / 100)) + '</p></div><button type="button" class="pill-btn small" data-upsell="' + pick.id + '" data-size="' + lastSize + '">Add</button></div>';
       }
     }
     var saved = subtotal() - total();
@@ -426,7 +519,7 @@
   var stripeLive = function () { return !!C.stripeEndpoint; };
   var me = {}; try { me = JSON.parse(localStorage.getItem('sc-me') || '{}'); } catch (e) {}
   var hold = $('.hold', drawer), form = $('.hold-form', hold), err = $('.hold-err', form), submitBtn = $('.hold-submit', form);
-  var orderText = function () { return bag.map(function (l) { return l.qty + ' x ' + byId[l.id].name + ' size ' + l.size; }).join('\n'); };
+  var orderText = function () { return bag.map(function (l) { return l.qty + ' x ' + byId[l.id].name + ' ' + sizeName(l.size); }).join('\n'); };
   var inbox = function (subject, extra) { // fire-and-forget email to the shop inbox
     if (!C.holdEmail) return Promise.resolve();
     var data = { _subject: subject, _template: 'table', _captcha: 'false', order: orderText(), total: money(total()) };
@@ -443,7 +536,7 @@
     $('.thanks-lead', thanks).innerHTML = o.lead;
     $('.thanks-items', thanks).innerHTML = (o.items || []).map(function (i) {
       var p = byId[i.id] || {};
-      return '<li>' + (p.photos ? '<img src="' + p.photos[0] + '" alt="">' : '<span></span>') + '<p>' + esc(i.name) + '<span>Size ' + esc(i.variant) + (i.qty > 1 ? ' · Qty ' + i.qty : '') + '</span></p><b>' + money(i.price * i.qty) + '</b></li>';
+      return '<li>' + (p.photos ? '<img src="' + p.photos[0] + '" alt="">' : '<span></span>') + '<p>' + esc(i.name) + '<span>' + (byId[i.id] && sizesFor(byId[i.id]).length < 2 ? '' : 'Size ') + esc(sizeName(i.variant)) + (i.qty > 1 ? ' · Qty ' + i.qty : '') + '</span></p><b>' + money(i.price * i.qty) + '</b></li>';
     }).join('');
     $('.thanks-total-label', thanks).textContent = o.totalLabel;
     $('.thanks-total-value', thanks).textContent = money(o.total || 0);
@@ -474,7 +567,7 @@
     $('.hold-title', form).textContent = stripe ? 'Your details' : 'Hold your order';
     $('.hold-intro', form).textContent = stripe ? 'Next you’ll pay securely on Stripe, with your email already filled in.' : 'Online payment opens shortly. Leave your name and email and we’ll hold your sizes, then email you a payment link.';
     $('.hold-submit-label', form).textContent = stripe ? 'Continue to payment' : 'Hold my order';
-    $('.hold-sum', form).textContent = bag.map(function (l) { return l.qty + ' × ' + byId[l.id].name + ' (' + l.size + ')'; }).join(', ') + '. Total ' + money(total());
+    $('.hold-sum', form).textContent = bag.map(function (l) { return l.qty + ' × ' + byId[l.id].name + ' (' + sizeName(l.size) + ')'; }).join(', ') + '. Total ' + money(total());
     if (me.name && !form.name.value) form.name.value = me.name;
     if (me.email && !form.email.value) form.email.value = me.email;
     setTimeout(function () { (form.name.value && form.email.value ? submitBtn : form.name.value ? form.email : form.name).focus(); }, 80);
@@ -575,8 +668,8 @@
   /* ───────── size guide ───────── */
   var guide = $('#size-guide');
   var drawGuide = function () {
-    var chart = Array.isArray(S.sizeChart) ? S.sizeChart : (S.sizeChart[cur.type] || S.sizeChart.hoodie);
-    $('#guide-h').textContent = 'Size guide: ' + ({ tee: 'tees', sweater: 'knit sweaters' }[cur.type] || 'hoodies');
+    var chart = Array.isArray(S.sizeChart) ? S.sizeChart : (S.sizeChart[APPAREL[cur.type] ? cur.type : 'hoodie'] || S.sizeChart.hoodie);
+    $('#guide-h').textContent = 'Size guide: ' + ({ tee: 'tees', sweater: 'knit sweaters' }[APPAREL[cur.type] ? cur.type : 'hoodie'] || 'hoodies');
     $('tbody', guide).innerHTML = chart.map(function (r) { return '<tr><th scope="row">' + r[0] + '</th><td>' + r[1] + '″</td><td>' + r[2] + '″</td></tr>'; }).join('');
   };
   drawGuide();

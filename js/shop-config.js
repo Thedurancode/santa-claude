@@ -11,7 +11,7 @@
 */
 window.SHOP = {
   brand: 'Stack Threads',
-  tagline: 'Hoodies, tees and knit sweaters for people who write code',
+  tagline: 'Hoodies, knits, posters and mugs for people who write code',
   currency: 'USD',
   freeShippingOver: 100,
   shippingFlat: 8,                     // dollars, charged under the free-shipping threshold
@@ -44,8 +44,12 @@ window.SHOP = {
   },
 
   sizes: ['M', 'L', 'XL'],
+  // Posters and mugs come in one size each (the code goes on the order; the label is what shoppers see).
+  typeSizes: { poster: ['18x24'], mug: ['11oz'] },
+  sizeLabels: { '18x24': '18 × 24 in', '11oz': '11 oz' },
+  returnsByType: { poster: 'Free replacement if it arrives damaged', mug: 'Free replacement if it arrives damaged' },
 
-  // type: 'hoodie', 'tee' or 'sweater' (knit, with binary bands; `bits` sets the digits) · body: garment colour · ink / ink2: print colours
+  // type: 'hoodie', 'tee', 'sweater' (knit, with binary bands; `bits` sets the digits), 'poster' (`look`, `note`, `art`) or 'mug' (front and back sides; optional `art`) · body: garment colour · ink / ink2: print colours
   // font: 'mono', 'sans' (heavy block letters) or 'pix' (pixel)
   // image: picture used by Stripe, search engines and link previews
   // photos: a product with photos shows them instead of a drawing
@@ -131,7 +135,69 @@ window.SHOP = {
       blurb: 'Set your status in wool. Burgundy knit for days with no standup.', badge: '', variants: {} },
     { id: 'binary-hi-knit', name: 'Binary Hi knit sweater', type: 'sweater', price: 84, body: '#E7DFD2', ink: '#22252B', ink2: '#2F5BFF', font: 'pix',
       front: ['01001000', '^01001001'], back: ['HI', '^IN BINARY'], image: 'assets/p/binary-hi-knit.png', bits: '0100100001001001',
-      blurb: 'It says hi, if you can read it. Oatmeal knit with a blue byte.', badge: '', variants: {} }
+      blurb: 'It says hi, if you can read it. Oatmeal knit with a blue byte.', badge: '', variants: {} },
+    // ── Posters: 18 × 24 in prints. look: 'type' (big type), 'term' (terminal window), 'diff', 'pix' (pixel art + type), 'warn' (hazard border) ──
+    { id: 'ship-it-poster', name: 'Ship It poster', type: 'poster', price: 30, body: '#F2EDE4', ink: '#15181D', ink2: '#D7263D', font: 'sans', look: 'type',
+      front: ['SHIP', '^IT.'], note: '$ git push origin main', image: 'assets/p/ship-it-poster.png',
+      blurb: 'Two words, very large, for the wall behind your monitor. Off-white with a red full stop.', badge: 'New', variants: {} },
+    { id: 'works-in-prod-poster', name: 'Works In Production poster', type: 'poster', price: 30, body: '#0F1720', ink: '#E6EDF3', ink2: '#7EE787', font: 'mono', look: 'diff',
+      front: ['@@ -1,2 +1,2 @@', '- works on', '- my machine', '+ works in', '+ production'], note: 'git diff HEAD~1', image: 'assets/p/works-in-prod-poster.png',
+      blurb: 'The best diff anyone ever merged, set as a code review on deep navy.', badge: '', variants: {} },
+    { id: 'ten-kinds-poster', name: '10 Kinds Of People poster', type: 'poster', price: 30, body: '#1C2446', ink: '#F3EFFF', ink2: '#FFD166', font: 'sans', look: 'type',
+      front: ['THERE ARE', '^10', 'KINDS OF', 'PEOPLE'], note: 'those who read binary, and those who don’t', image: 'assets/p/ten-kinds-poster.png',
+      blurb: 'The binary joke, in heavy block type with a gold 10. Midnight blue.', badge: '', variants: {} },
+    { id: 'duck-poster', name: 'Rubber Duck Debugging poster', type: 'poster', price: 30, body: '#2F5BFF', ink: '#FFFFFF', ink2: '#FFD43B', font: 'pix', look: 'pix', art: 'duck',
+      front: ['EXPLAIN IT', '^TO THE DUCK'], note: 'it works every time', image: 'assets/p/duck-poster.png',
+      blurb: 'A pixel rubber duck, the best listener on any team. Electric blue.', badge: '', variants: {} },
+    { id: 'git-blame-poster', name: 'git blame poster', type: 'poster', price: 30, body: '#15181D', ink: '#E6EDF3', ink2: '#7EE787', font: 'mono', look: 'term',
+      front: ['$ git blame app.js', '^it was you.', '', '$ git log -1', '^also you.'], note: 'blame responsibly', image: 'assets/p/git-blame-poster.png',
+      blurb: 'A terminal session everyone has lived through. Near black with green output.', badge: '', variants: {} },
+    { id: 'fix-things-poster', name: 'Move Fast And Fix Things poster', type: 'poster', price: 30, body: '#FFB454', ink: '#15181D', ink2: '#8A2A1F', font: 'sans', look: 'type',
+      front: ['MOVE FAST', '^AND FIX', '^THINGS'], note: 'then write the postmortem', image: 'assets/p/fix-things-poster.png',
+      blurb: 'The grown-up version of the motto. Warm amber with rust-red type.', badge: '', variants: {} },
+    { id: 'dont-touch-poster', name: 'It Works, Don’t Touch It poster', type: 'poster', price: 30, body: '#FFD43B', ink: '#15181D', ink2: '#15181D', font: 'sans', look: 'warn',
+      front: ['IT WORKS.', 'DON’T', 'TOUCH IT.'], note: 'nobody knows why', image: 'assets/p/dont-touch-poster.png',
+      blurb: 'A safety sign for the legacy service nobody understands. Hazard yellow.', badge: '', variants: {} },
+    { id: 'read-error-poster', name: 'Read The Error Message poster', type: 'poster', price: 30, body: '#E3E6EA', ink: '#15181D', ink2: '#D7263D', font: 'mono', look: 'type',
+      front: ['^Error:', 'read the', 'error message'], note: 'it usually tells you', image: 'assets/p/read-error-poster.png',
+      blurb: 'Advice for every junior, and every senior on a Monday. Pale steel with a red Error.', badge: '', variants: {} },
+    { id: 'console-log-poster', name: 'console.log Debugging poster', type: 'poster', price: 30, body: '#45386F', ink: '#F3EFFF', ink2: '#FFD166', font: 'mono', look: 'term',
+      front: ['console.log("here")', 'console.log("here 2")', 'console.log("???")', '^console.log("why")'], note: 'the debugger was right there', image: 'assets/p/console-log-poster.png',
+      blurb: 'The four stages of debugging, in order. Grape purple with a gold last line.', badge: '', variants: {} },
+    { id: 'commitmas-poster', name: 'Merry Commitmas poster', type: 'poster', price: 30, body: '#1E4A33', ink: '#F3EFE0', ink2: '#FF6B6B', font: 'pix', look: 'pix', art: 'tree',
+      front: ['MERRY', '^COMMITMAS'], note: 'git commit -m "ho ho ho"', image: 'assets/p/commitmas-poster.png',
+      blurb: 'A pixel Christmas tree for the holiday drop. Pine green with red lights.', badge: 'Christmas', variants: {} },
+    // ── Mugs: 11 oz ceramic, printed on both sides ──
+    { id: 'first-dependency-mug', name: 'First Dependency mug', type: 'mug', price: 18, body: '#F7F7F5', ink: '#15181D', ink2: '#2F5BFF', font: 'mono',
+      front: ['import', '^coffee'], back: ['// the first', '// dependency'], image: 'assets/p/first-dependency-mug.png',
+      blurb: 'Nothing else loads until this does. White ceramic, blue import.', badge: 'New', variants: {} },
+    { id: 'bug-mug', name: 'Not A Bug mug', type: 'mug', price: 18, body: '#25345E', ink: '#FFFFFF', ink2: '#FFB454', font: 'sans',
+      front: ['NOT A BUG.', '^A MUG.'], back: ['FEATURE', 'REQUEST:', '^REFILL'], image: 'assets/p/bug-mug.png',
+      blurb: 'The feature you actually wanted. Navy with an amber print.', badge: '', variants: {} },
+    { id: 'ok-mug', name: '200 OK mug', type: 'mug', price: 18, body: '#F7F7F5', ink: '#15181D', ink2: '#2DA44E', font: 'sans',
+      front: ['^200', 'OK'], back: ['HTTP/1.1', '^200 OK'], image: 'assets/p/ok-mug.png',
+      blurb: 'Everything is fine, and the status code agrees. White with a green 200.', badge: '', variants: {} },
+    { id: 'commit-coffee-mug', name: 'git commit coffee mug', type: 'mug', price: 18, body: '#22252B', ink: '#F2F4F7', ink2: '#7EE787', font: 'mono',
+      front: ['git commit', '^-m "coffee"'], back: ['$ git push', '^origin mug'], image: 'assets/p/commit-coffee-mug.png',
+      blurb: 'Small commits, many of them, all day. Charcoal with green type.', badge: '', variants: {} },
+    { id: 'cdd-mug', name: 'Caffeine-Driven Development mug', type: 'mug', price: 18, body: '#7A5137', ink: '#FFF4E6', ink2: '#FFD7A8', font: 'sans',
+      front: ['CAFFEINE', 'DRIVEN', '^DEV'], back: ['CDD', '^SINCE 9 AM'], image: 'assets/p/cdd-mug.png',
+      blurb: 'The methodology every team really follows. Espresso brown.', badge: '', variants: {} },
+    { id: 'compiling-mug', name: 'Do Not Disturb, Compiling mug', type: 'mug', price: 18, body: '#F7F7F5', ink: '#15181D', ink2: '#D7263D', font: 'mono',
+      front: ['^// do not', '^// disturb', 'compiling...'], back: ['[######....]', '^62%'], image: 'assets/p/compiling-mug.png',
+      blurb: 'Hold it up when someone walks over mid-build. White with red comments.', badge: '', variants: {} },
+    { id: 'sudo-refill-mug', name: 'sudo refill mug', type: 'mug', price: 18, body: '#123F40', ink: '#E6FFFB', ink2: '#5EEAD4', font: 'mono',
+      front: ['$ sudo', '^refill'], back: ['[sudo] password', '^for coffee:'], image: 'assets/p/sudo-refill-mug.png',
+      blurb: 'Root access to the coffee machine. Deep teal.', badge: '', variants: {} },
+    { id: 'duck-mug', name: 'Rubber Duck mug', type: 'mug', price: 18, body: '#F7F7F5', ink: '#15181D', ink2: '#2F5BFF', font: 'pix', art: 'duck',
+      front: ['TELL ME', '^EVERYTHING'], back: ['^QUACK.'], image: 'assets/p/duck-mug.png',
+      blurb: 'A pixel duck that listens while you explain the bug out loud. White ceramic.', badge: '', variants: {} },
+    { id: 'tests-pass-mug', name: 'Silent Night, Tests Pass mug', type: 'mug', price: 18, body: '#7A1C26', ink: '#FFF3E8', ink2: '#B5E48C', font: 'mono',
+      front: ['silent night', '^all tests pass'], back: ['^412 passing', '0 failing'], image: 'assets/p/tests-pass-mug.png',
+      blurb: 'The holiday wish of every on-call engineer. Cranberry red.', badge: 'Christmas', variants: {} },
+    { id: 'rest-mug', name: 'GET /rest mug', type: 'mug', price: 18, body: '#E3E6EA', ink: '#15181D', ink2: '#2F5BFF', font: 'mono',
+      front: ['GET', '^/rest'], back: ['204', '^No Content'], image: 'assets/p/rest-mug.png',
+      blurb: 'A request for the weekend. Pale grey with a blue endpoint.', badge: '', variants: {} }
   ],
 
   // Shown under the product, per type.
@@ -153,6 +219,16 @@ window.SHOP = {
       ['Fit', 'Regular fit, slightly boxy. Take your usual size.'],
       ['Print', 'Screen printed, so it won’t crack or peel.'],
       ['Care', 'Wash cold inside out. Tumble dry low.']
+    ],
+    poster: [
+      ['Print', '18 × 24 in giclée print on 230 gsm matte archival paper. Deep blacks, colours that don’t fade.'],
+      ['Frame', 'Sold unframed. Fits any standard 18 × 24 in frame.'],
+      ['Shipping', 'Rolled in a sturdy tube, so it arrives without creases.']
+    ],
+    mug: [
+      ['Size', '11 oz glossy ceramic, a design on each side.'],
+      ['Print', 'Fired-on print that won’t fade or peel.'],
+      ['Care', 'Dishwasher and microwave safe.']
     ]
   },
 
