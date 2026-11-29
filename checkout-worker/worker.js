@@ -289,7 +289,7 @@ const CATALOG = {
       ]
     },
     "bug-mug": {
-      "name": "Not A Bug, A Mug",
+      "name": "Not A Bug mug",
       "price": 18.0,
       "photo": "assets/p/bug-mug.png",
       "sizes": [
