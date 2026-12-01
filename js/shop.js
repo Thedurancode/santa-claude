@@ -680,6 +680,10 @@
   $('.guide-link', pdp).addEventListener('click', function () { drawGuide(); guide.showModal ? guide.showModal() : guide.setAttribute('open', ''); });
   guide.addEventListener('click', function (e) { if (e.target === guide || e.target.closest('[data-close]')) guide.close ? guide.close() : guide.removeAttribute('open'); });
 
+  // shared with js/explore.js (the full-screen 3D browser)
+  window.shopAPI = { products: S.products, byId: byId, family: family, sizesFor: sizesFor, sizeName: sizeName, money: money, esc: esc, svg: hoodie, hasBack: hasBack, add: add, openBag: openBag, count: count, bundle: S.bundle };
+  document.dispatchEvent(new Event('shop:ready'));
+
   /* ───────── go ───────── */
   if (S.freeShippingOver > 0) $('.announce-text').textContent = 'Free US shipping over ' + money(S.freeShippingOver) + '. Buy ' + S.bundle.qty + ', save ' + S.bundle.percentOff + '%.';
   drawStage(); drawInfo(); drawBag();
@@ -699,7 +703,7 @@
       document.title = S.brand + ': ' + S.tagline.toLowerCase();
       $$('.card').forEach(function (c) { c.classList.remove('is-current'); });
       var t = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
-      if (t && !first) t.scrollIntoView();
+      if (t && !first && t.id !== 'explore') t.scrollIntoView();
     }
   };
   window.addEventListener('hashchange', function () { route(false); });
